@@ -3,7 +3,9 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
+	"strings"
 )
 
 type Posts struct {
@@ -13,10 +15,7 @@ type Posts struct {
 	Body   string `json:"body"`
 }
 
-var resData Posts
-
-func main() {
-	fmt.Println("Learning CRUD operations in Go")
+func performGetRequest() {
 	res, err := http.Get("https://jsonplaceholder.typicode.com/posts/1")
 	if err != nil {
 		fmt.Println("error making the get request", err)
@@ -36,6 +35,58 @@ func main() {
 		return
 	}
 	fmt.Println("response data is", resData)
+
+}
+
+func performPostRequest() {
+	post := Posts{
+		UserId: 234,
+		Title:  "foo",
+		Body:   "bar",
+	}
+	// this is the data that we want to post
+	//now the data can only be posted in the json format
+	//so we need to encode here that is use the marshal command
+	jsonData, err := json.Marshal(post)
+	if err != nil {
+		fmt.Println("unable to marshal the data error ", err)
+		return
+	}
+	jsonString := string(jsonData)
+	jsonReader := strings.NewReader(jsonString)
+
+	resp, err := http.Post("https://jsonplaceholder.typicode.com/posts", "application/json", jsonReader)
+	if err != nil {
+		fmt.Println("error making the post request", err)
+		return
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusCreated {
+		fmt.Println("error making the post request", resp.StatusCode)
+		return
+	} else {
+		fmt.Println("post request successful with status code", resp.StatusCode)
+	}
+
+	// err = json.NewDecoder(resp.Body).Decode(&resData)
+	// if err != nil {
+	// 	fmt.Println("error decoding json", err)
+	// 	return
+	// }
+	// fmt.Println("response data is", resData)
+
+	data, _ := io.ReadAll(resp.Body)
+	fmt.Println("response body is", string(data))
+
+}
+
+var resData Posts
+
+func main() {
+	fmt.Println("Learning CRUD operations in Go")
+	// performGetRequest()
+	performPostRequest()
 
 }
 
