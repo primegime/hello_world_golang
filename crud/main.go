@@ -118,7 +118,41 @@ func performPutRequest() {
 	fmt.Println(res.StatusCode)
 	respBody, _ := io.ReadAll(res.Body)
 	defer res.Body.Close()
-	fmt.Println(respBody)
+	fmt.Println(string(respBody))
+}
+
+func performDeleteRequest() {
+	deleteData := Posts{
+		UserId: 1,
+		Id:     1,
+		Title:  "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+		Body:   "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto",
+	}
+
+	jsonData, err := json.Marshal(deleteData)
+	if err != nil {
+		fmt.Println("unable to marshal the data error ", err)
+		return
+	}
+	jsonString := string(jsonData)
+	jsonReader := strings.NewReader(jsonString)
+
+	myurl := "https://jsonplaceholder.typicode.com/posts/1"
+
+	req, err := http.NewRequest(http.MethodDelete, myurl, jsonReader)
+	client := http.Client{}
+	res, err := client.Do(req)
+	if err != nil {
+		fmt.Println("error making the delete request", err)
+		return
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode != http.StatusNoContent {
+		fmt.Println("error making the delete request", res.StatusCode)
+		return
+	}
+	fmt.Println("delete request successful with status code", res.StatusCode)
 }
 
 var resData Posts
@@ -127,7 +161,8 @@ func main() {
 	fmt.Println("Learning CRUD operations in Go")
 	// performGetRequest()
 	// performPostRequest()
-	performPutRequest()
+	// performPutRequest()
+	performDeleteRequest()
 
 }
 
