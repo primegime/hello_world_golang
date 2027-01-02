@@ -81,12 +81,53 @@ func performPostRequest() {
 
 }
 
+func performPutRequest() {
+	post := Posts{
+		UserId: 2379482,
+		Title:  "foo_bar",
+		Body:   "bar",
+	}
+
+	jsonData, err := json.Marshal(post)
+	if err != nil {
+		fmt.Println("unable to marshal the data error ", err)
+		return
+	}
+	jsonString := string(jsonData)
+	jsonReader := strings.NewReader(jsonString)
+
+	const myurl = "https://jsonplaceholder.typicode.com/posts/1"
+
+	// this is very stepful method
+	// you need to create the put request separately
+	// then create the client
+	// then there is the thing that client will send your request
+	// create the put request
+	req, err := http.NewRequest(http.MethodPut, myurl, jsonReader)
+	if err != nil {
+		fmt.Println("error creating the request", err)
+		return
+	}
+	req.Header.Set("Conten-type", "application/json")
+	client := http.Client{}
+	res, err := client.Do(req)
+	if err != nil {
+		fmt.Println("error making the put request", err)
+		return
+	}
+	fmt.Println(res.StatusCode)
+	respBody, _ := io.ReadAll(res.Body)
+	defer res.Body.Close()
+	fmt.Println(respBody)
+}
+
 var resData Posts
 
 func main() {
 	fmt.Println("Learning CRUD operations in Go")
 	// performGetRequest()
-	performPostRequest()
+	// performPostRequest()
+	performPutRequest()
 
 }
 
